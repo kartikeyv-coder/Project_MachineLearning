@@ -1,0 +1,73 @@
+{
+  "raw_row_count": 32833,
+  "exact_row_duplicates": 0,
+  "unique_track_count": 28356,
+  "duplicate_track_occurrences": 4477,
+  "multi_genre_tracks": 1687,
+  "raw_null_counts": {
+    "track_id": 0,
+    "track_name": 5,
+    "track_artist": 5,
+    "track_popularity": 0,
+    "track_album_id": 0,
+    "track_album_name": 5,
+    "track_album_release_date": 0,
+    "playlist_name": 0,
+    "playlist_id": 0,
+    "playlist_genre": 0,
+    "playlist_subgenre": 0,
+    "danceability": 0,
+    "energy": 0,
+    "key": 0,
+    "loudness": 0,
+    "mode": 0,
+    "speechiness": 0,
+    "acousticness": 0,
+    "instrumentalness": 0,
+    "liveness": 0,
+    "valence": 0,
+    "tempo": 0,
+    "duration_ms": 0
+  },
+  "missing_metadata_rows_raw": 5,
+  "missing_metadata_tracks_unique": 4,
+  "date_precision_counts_raw": {
+    "DAY": 30947,
+    "YEAR": 1855,
+    "MONTH": 31
+  },
+  "date_precision_counts_unique": {
+    "DAY": 26675,
+    "YEAR": 1656,
+    "MONTH": 25
+  },
+  "zero_popularity_rows_raw": 2703,
+  "zero_popularity_tracks_unique": 2620,
+  "mega_hit_tracks_unique_gte_90": 56,
+  "outlier_duration_tracks_unique": 2,
+  "outlier_tempo_tracks_unique": 3,
+  "outlier_loudness_tracks_unique": 7,
+  "iqr_duration_bounds_ms": [
+    86892.12,
+    355825.12
+  ],
+  "iqr_tempo_bounds_bpm": [
+    48.93,
+    185.04
+  ],
+  "star_schema_row_counts": {
+    "dim_artist": 10692,
+    "dim_album": 22545,
+    "dim_genre": 24,
+    "dim_date": 4475,
+    "fact_track": 28356,
+    "fact_playlist_entry": 32833
+  },
+  "user_liked_dataset": {
+    "raw_rows": 195,
+    "exact_duplicates_removed": 0,
+    "clean_rows": 195,
+    "liked_count": 100,
+    "disliked_count": 95
+  }
+}

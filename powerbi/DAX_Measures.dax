@@ -1,0 +1,127 @@
+// =============================================================================
+// Project 23: Music Streaming Trends Analysis
+// File: DAX_Measures.dax
+// Description: Production DAX measures for Power BI Desktop (Star Schema model)
+// Tables: fact_track, fact_playlist_entry, dim_artist, dim_album, dim_genre, dim_date
+// =============================================================================
+
+// -----------------------------------------------------------------------------
+// 1. Core KPIs (At least 5 KPI cards required)
+// -----------------------------------------------------------------------------
+Total Unique Tracks =
+DISTINCTCOUNT(fact_track[track_id])
+
+Total Playlist Appearances =
+SUM(fact_track[playlist_appearances])
+
+Total Playlist Entries (Bridge) =
+COUNTROWS(fact_playlist_entry)
+
+Total Unique Artists =
+CALCULATE(
+    DISTINCTCOUNT(dim_artist[artist_id]),
+    dim_artist[is_unknown_artist] = FALSE()
+)
+
+Average Track Popularity =
+AVERAGE(fact_track[track_popularity])
+
+Average Popularity (Active Non-Zero) =
+CALCULATE(
+    AVERAGE(fact_track[track_popularity]),
+    fact_track[is_zero_popularity] = FALSE()
+)
+
+Total Weighted Reach Score =
+SUM(fact_track[weighted_reach_score])
+
+Average Duration (Minutes) =
+AVERAGE(fact_track[duration_min])
+
+Mega-Hit Tracks (>=90) =
+CALCULATE(
+    DISTINCTCOUNT(fact_track[track_id]),
+    fact_track[track_popularity] >= 90
+)
+
+Zero-Popularity Share % =
+DIVIDE(
+    CALCULATE(COUNTROWS(fact_track), fact_track[is_zero_popularity] = TRUE()),
+    COUNTROWS(fact_track),
+    0
+)
+
+// -----------------------------------------------------------------------------
+// 2. Audio Feature Averages
+// -----------------------------------------------------------------------------
+Avg Danceability = AVERAGE(fact_track[danceability])
+Avg Energy       = AVERAGE(fact_track[energy])
+Avg Loudness dB  = AVERAGE(fact_track[loudness])
+Avg Valence      = AVERAGE(fact_track[valence])
+Avg Acousticness = AVERAGE(fact_track[acousticness])
+Avg Tempo BPM    = AVERAGE(fact_track[tempo])
+
+// -----------------------------------------------------------------------------
+// 3. Genre-Grain Measures (using fact_playlist_entry so multi-genre tracks count per genre)
+// -----------------------------------------------------------------------------
+Genre Playlist Entries =
+COUNTROWS(fact_playlist_entry)
+
+Genre Avg Popularity =
+AVERAGEX(
+    VALUES(fact_playlist_entry[entry_id]),
+    RELATED(fact_track[track_popularity])
+)
+
+// -----------------------------------------------------------------------------
+// 4. Time Intelligence & YoY Feature Trends
+// -----------------------------------------------------------------------------
+Avg Popularity YoY Delta =
+VAR CurrentYear = SELECTEDVALUE(dim_date[year])
+VAR PrevYearPop =
+    CALCULATE(
+        [Average Track Popularity],
+        REMOVEFILTERS(dim_date[year]),
+        dim_date[year] = CurrentYear - 1
+    )
+RETURN
+IF(
+    NOT ISBLANK(CurrentYear) && NOT ISBLANK(PrevYearPop),
+    [Average Track Popularity] - PrevYearPop,
+    BLANK()
+)
+
+Avg Duration YoY Delta (min) =
+VAR CurrentYear = SELECTEDVALUE(dim_date[year])
+VAR PrevYearDur =
+    CALCULATE(
+        [Average Duration (Minutes)],
+        REMOVEFILTERS(dim_date[year]),
+        dim_date[year] = CurrentYear - 1
+    )
+RETURN
+IF(
+    NOT ISBLANK(CurrentYear) && NOT ISBLANK(PrevYearDur),
+    [Average Duration (Minutes)] - PrevYearDur,
+    BLANK()
+)
+
+// -----------------------------------------------------------------------------
+// 5. Ranking & Dynamic Tooltip / Title Measures
+// -----------------------------------------------------------------------------
+Artist Reach Rank =
+RANKX(
+    ALLSELECTED(dim_artist[artist_name]),
+    [Total Weighted Reach Score],
+    ,
+    DESC,
+    DENSE
+)
+
+Dynamic Dashboard Subtitle =
+VAR SelectedGenre =
+    IF(ISFILTERED(dim_genre[playlist_genre]), CONCATENATEX(VALUES(dim_genre[playlist_genre]), UPPER(dim_genre[playlist_genre]), ", "), "All Genres")
+VAR MinYr = MIN(dim_date[year])
+VAR MaxYr = MAX(dim_date[year])
+RETURN
+"Scope: " & SelectedGenre & " | Release Years: " & MinYr & "–" & MaxYr & " | Tracks: " & FORMAT([Total Unique Tracks], "#,##0")
